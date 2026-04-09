@@ -12,6 +12,7 @@ infra/librechat/images/
 
 # Python kutuphane klasoru
 venv/
+.venv/
 env/
 bin/
 lib/

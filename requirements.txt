@@ -1,0 +1,28 @@
+# CogniTwin backend dependency set (validated with Python 3.11.x)
+# Keep this file pinned to avoid ChromaDB / Pydantic / FastAPI drift.
+
+# Web framework
+fastapi==0.135.3
+uvicorn[standard]==0.44.0
+pydantic==2.12.5
+pydantic-settings==2.13.1
+
+# LLM (local Ollama runtime)
+ollama==0.6.1
+
+# Ontology & symbolic AI
+owlready2==0.50
+rdflib==7.6.0
+
+# Vector database
+chromadb==1.5.7
+
+# PII masking & data processing
+python-dotenv==1.2.2
+pandas==3.0.2
+numpy==2.4.4
+
+# Google API integration (Gmail & Drive)
+google-api-python-client==2.194.0
+google-auth-oauthlib==1.3.1
+google-auth-httplib2==0.3.1

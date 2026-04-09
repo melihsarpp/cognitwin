@@ -1,8 +1,15 @@
 import os
 import json
 import uuid
-import chromadb
+import sys
 from datetime import datetime
+
+try:
+    import chromadb
+    _CHROMA_IMPORT_ERROR = None
+except Exception as exc:  # pragma: no cover - import-time environment issue
+    chromadb = None
+    _CHROMA_IMPORT_ERROR = exc
 
 # Chroma telemetry kapat (Terminal kirliliğini engeller)
 os.environ["ANONYMIZED_TELEMETRY"] = "False"
@@ -30,6 +37,12 @@ class ChromaManager:
         # Klasörleri oluştur
         os.makedirs(self.db_path, exist_ok=True)
         os.makedirs(self.log_dir, exist_ok=True)
+
+        if chromadb is None:
+            raise RuntimeError(
+                f"chromadb import failed: {_CHROMA_IMPORT_ERROR!r} "
+                f"(python={sys.version.split()[0]})"
+            )
             
         # Kalıcı istemciyi başlat
         self.client = chromadb.PersistentClient(path=self.db_path)
@@ -112,8 +125,18 @@ class ChromaManager:
             json.dump(logs, f, indent=4, ensure_ascii=False)
 
 # Singleton Instance
-db_manager = ChromaManager()
+try:
+    db_manager = ChromaManager()
+except Exception as exc:
+    db_manager = None
+    print(
+        "[CHROMA] Disabled at startup. Backend will run without vector memory. "
+        f"Reason: {exc}"
+    )
 
 if __name__ == "__main__":
-    count = db_manager.collection.count()
-    print(f"[CHROMA] Record count: {count}")
+    if db_manager is None:
+        print("[CHROMA] Not available.")
+    else:
+        count = db_manager.collection.count()
+        print(f"[CHROMA] Record count: {count}")

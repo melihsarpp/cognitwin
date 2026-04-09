@@ -1,8 +1,5 @@
-"""src.ontology — ontology infrastructure.
+"""src.ontology — ontology infrastructure and domain services."""
 
-Houses the lazy-loaded rdflib graph and SPARQL helper used by both
-the gate evaluator and build_ontology_context.
+from src.ontology.ontology_service import OntologyService
 
-Extracted from src/services/api/pipeline.py in the Step 4 pipeline
-cleanup (evaluate_all_gates extraction commit).
-"""
+__all__ = ["OntologyService"]

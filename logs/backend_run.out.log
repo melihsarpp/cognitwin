@@ -1,0 +1,7 @@
+[CHROMA] DB connected: C:\Users\melih\OneDrive\Masaüstü\bitirme_projesi\cognitwin\static\chromadb
+INFO:     127.0.0.1:5819 - "GET /v1/models HTTP/1.1" 200 OK
+OPENAI_ROUTE_HIT ✅
+[ONTOLOGY] Loaded: cognitwin-upper.ttl
+[ONTOLOGY] Loaded: student_ontology.ttl
+INFO:     127.0.0.1:5820 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1109 - "GET /v1/models HTTP/1.1" 200 OK

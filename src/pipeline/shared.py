@@ -16,7 +16,7 @@ import re
 from ollama import chat
 
 from src.database.chroma_manager import db_manager
-from src.ontology.loader import _get_ontology_graph, _sparql
+from src.ontology import OntologyService
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  CONSTANTS
@@ -82,6 +82,7 @@ Son kural: Kanıtsız tahmin YÜRÜTME. Sycophantic yanıt BLOKLANDI.
 # ─────────────────────────────────────────────────────────────────────────────
 
 CHROMA = db_manager
+_ONTOLOGY_SERVICE = OntologyService()
 
 
 class VectorMemory:
@@ -152,49 +153,4 @@ def build_blindspot_block(query: str, memory_status: str = "BULUNAMADI") -> str:
 
 
 def build_ontology_context() -> str:
-    if _get_ontology_graph() is None:
-        return "[ONTOLOGY: unavailable]"
-
-    lines = ["=== ONTOLOGY CONTEXT ==="]
-
-    # Exam → Course relationships
-    for r in _sparql("""
-        PREFIX rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-        PREFIX upper: <http://cognitwin.org/upper#>
-        PREFIX coode: <http://www.co-ode.org/ontologies/ont.owl#>
-        SELECT ?exam ?course WHERE {
-            ?exam rdf:type upper:Exam .
-            ?exam coode:activityPartOf ?course .
-        }"""):
-        exam   = r["exam"].split("/")[-1].split("#")[-1]
-        course = r["course"].split("/")[-1].split("#")[-1]
-        lines.append(f"  [Exam] {exam} belongs_to Course: {course}")
-
-    # Person → Agent links
-    for r in _sparql("""
-        PREFIX upper: <http://www.semanticweb.org/47ila/ontologies/2026/1/untitled-ontology-7/>
-        SELECT ?person ?agent WHERE { ?person upper:hasAgent ?agent . }"""):
-        person = r["person"].split("/")[-1].split("#")[-1]
-        agent  = r["agent"].split("/")[-1].split("#")[-1]
-        lines.append(f"  [Person] {person} hasAgent: {agent}")
-
-    # Agent role assignments
-    for r in _sparql("""
-        PREFIX rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-        PREFIX upper: <http://www.semanticweb.org/47ila/ontologies/2026/1/untitled-ontology-7/>
-        SELECT ?agent ?role WHERE {
-            ?agent rdf:type ?role .
-            FILTER(?role IN (
-                upper:StudentAgent, upper:InstructorAgent,
-                upper:HeadOfDepartmentAgent, upper:ResearcherAgent
-            ))
-        }"""):
-        agent = r["agent"].split("/")[-1].split("#")[-1]
-        role  = r["role"].split("/")[-1].split("#")[-1]
-        lines.append(f"  [Role] {agent} is a: {role}")
-
-    if len(lines) == 1:
-        lines.append("  (No structured individuals found in ontology)")
-
-    lines.append("=== END ONTOLOGY CONTEXT ===")
-    return "\n".join(lines)
+    return _ONTOLOGY_SERVICE.build_context()
